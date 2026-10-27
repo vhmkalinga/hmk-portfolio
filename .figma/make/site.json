@@ -1,0 +1,12 @@
+{
+  "title": "Harsha Kalinga — Software Engineer & CS Student",
+  "description": "Portfolio of Harsha Madhushanka Kalinga — Computer Science student and aspiring Software Engineer passionate about cloud infrastructure, DevOps, AI-powered applications, and secure, scalable software systems.",
+  "language": "en",
+  "robots": {
+    "index": true
+  },
+  "accessibility": {
+    "addBypassLinks": true,
+    "ignoreReducedMotion": false
+  }
+}
