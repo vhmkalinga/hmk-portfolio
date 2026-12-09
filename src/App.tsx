@@ -1,4 +1,5 @@
-import { FormEvent, useEffect, useState } from "react";
+import { type FormEvent, type ReactNode, useCallback, useEffect, useId, useRef, useState } from "react";
+import { certificationLinks, projectLinks, publicAsset, site } from "./site";
 
 type IconName =
   | "arrow"
@@ -13,7 +14,7 @@ type IconName =
   | "send";
 
 function Icon({ name, size = 18 }: { name: IconName; size?: number }) {
-  const paths: Record<IconName, React.ReactNode> = {
+  const paths: Record<IconName, ReactNode> = {
     arrow: <><path d="M5 12h14M13 6l6 6-6 6" /></>,
     chevron: <><path d="m6 15 6-6 6 6" /></>,
     close: <><path d="M6 6l12 12M18 6 6 18" /></>,
@@ -103,8 +104,9 @@ const certifications = [
 ];
 
 function CyberVisual({ detail = false }: { detail?: boolean }) {
+  const gradientId = `area-${useId().replace(/[^a-zA-Z0-9_-]/g, "")}`;
   return (
-    <div className={`cyber-visual ${detail ? "cyber-visual-detail" : ""}`}>
+    <div aria-hidden="true" className={`cyber-visual ${detail ? "cyber-visual-detail" : ""}`}>
       <div className="visual-topbar">
         <div className="window-dots"><i /><i /><i /></div>
         <span>THREAT_MONITOR / LIVE</span>
@@ -119,8 +121,8 @@ function CyberVisual({ detail = false }: { detail?: boolean }) {
         <div className="traffic-chart">
           <div className="chart-label"><span>NETWORK TRAFFIC</span><b>12.4K req</b></div>
           <svg preserveAspectRatio="none" viewBox="0 0 500 120">
-            <defs><linearGradient id="area" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stopColor="#63E6BE" stopOpacity=".3" /><stop offset="1" stopColor="#63E6BE" stopOpacity="0" /></linearGradient></defs>
-            <path d="M0 96 25 92 50 97 75 82 100 86 125 70 150 74 175 47 200 62 225 59 250 71 275 55 300 61 325 28 350 45 375 39 400 56 425 34 450 42 475 19 500 27V120H0Z" fill="url(#area)" />
+            <defs><linearGradient id={gradientId} x1="0" x2="0" y1="0" y2="1"><stop offset="0" stopColor="#63E6BE" stopOpacity=".3" /><stop offset="1" stopColor="#63E6BE" stopOpacity="0" /></linearGradient></defs>
+            <path d="M0 96 25 92 50 97 75 82 100 86 125 70 150 74 175 47 200 62 225 59 250 71 275 55 300 61 325 28 350 45 375 39 400 56 425 34 450 42 475 19 500 27V120H0Z" fill={`url(#${gradientId})`} />
             <path d="M0 96 25 92 50 97 75 82 100 86 125 70 150 74 175 47 200 62 225 59 250 71 275 55 300 61 325 28 350 45 375 39 400 56 425 34 450 42 475 19 500 27" fill="none" stroke="#63E6BE" strokeWidth="2" />
           </svg>
         </div>
@@ -142,7 +144,7 @@ function CyberVisual({ detail = false }: { detail?: boolean }) {
 
 function EmotionVisual() {
   return (
-    <div className="app-visual emotion-visual">
+    <div aria-hidden="true" className="app-visual emotion-visual">
       <div className="app-sidebar"><b>ED.</b><i className="active" /><i /><i /><i /></div>
       <div className="emotion-main">
         <div className="app-bar"><span>TEXT ANALYSIS</span><div className="user-dot" /></div>
@@ -166,7 +168,7 @@ function EmotionVisual() {
 
 function RestaurantVisual() {
   return (
-    <div className="app-visual restaurant-visual">
+    <div aria-hidden="true" className="app-visual restaurant-visual">
       <div className="restaurant-top"><b>EMBER<span>.</span></b><div>MENU &nbsp;&nbsp; ORDERS &nbsp;&nbsp; <i>2</i></div></div>
       <div className="restaurant-body">
         <div className="menu-pane">
@@ -176,30 +178,61 @@ function RestaurantVisual() {
             <div><i className="food-two" /><span><b>Ember salad</b><small>$12.00</small></span></div>
           </div>
         </div>
-        <div className="order-pane"><span>YOUR ORDER</span><div><b>Charred flatbread</b><small>1 × $16.00</small></div><div><b>Ember salad</b><small>1 × $12.00</small></div><hr /><p><span>Total</span><b>$28.00</b></p><button>CHECKOUT</button></div>
+        <div className="order-pane"><span>YOUR ORDER</span><div><b>Charred flatbread</b><small>1 × $16.00</small></div><div><b>Ember salad</b><small>1 × $12.00</small></div><hr /><p><span>Total</span><b>$28.00</b></p><button tabIndex={-1} type="button">CHECKOUT</button></div>
       </div>
     </div>
   );
 }
 
 function ProjectDetail({ onClose }: { onClose: () => void }) {
+  const dialogRef = useRef<HTMLDivElement>(null);
+  const closeRef = useRef<HTMLButtonElement>(null);
+
   useEffect(() => {
-    const close = (event: KeyboardEvent) => event.key === "Escape" && onClose();
-    document.addEventListener("keydown", close);
+    const previouslyFocused = document.activeElement as HTMLElement | null;
+    closeRef.current?.focus();
+
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key === "Escape") {
+        onClose();
+        return;
+      }
+      // Keep keyboard focus inside the dialog
+      if (event.key === "Tab" && dialogRef.current) {
+        const focusable = dialogRef.current.querySelectorAll<HTMLElement>(
+          'a[href], button:not([disabled]), [tabindex]:not([tabindex="-1"])',
+        );
+        if (!focusable.length) return;
+        const first = focusable[0];
+        const last = focusable[focusable.length - 1];
+        if (event.shiftKey && document.activeElement === first) {
+          event.preventDefault();
+          last.focus();
+        } else if (!event.shiftKey && document.activeElement === last) {
+          event.preventDefault();
+          first.focus();
+        }
+      }
+    };
+
+    document.addEventListener("keydown", onKeyDown);
     document.body.classList.add("no-scroll");
     return () => {
-      document.removeEventListener("keydown", close);
+      document.removeEventListener("keydown", onKeyDown);
       document.body.classList.remove("no-scroll");
+      previouslyFocused?.focus();
     };
   }, [onClose]);
 
+  const repo = projectLinks.threat?.repo;
+
   return (
-    <div aria-modal="true" className="detail-overlay" role="dialog">
+    <div aria-labelledby="case-study-title" aria-modal="true" className="detail-overlay" ref={dialogRef} role="dialog">
       <div className="detail-page">
-        <button aria-label="Close project details" className="icon-button detail-close" onClick={onClose}><Icon name="close" /></button>
+        <button aria-label="Close project details" className="icon-button detail-close" onClick={onClose} ref={closeRef} type="button"><Icon name="close" /></button>
         <div className="detail-hero">
           <div className="eyebrow"><span />PROJECT 01 / CASE STUDY</div>
-          <h2>Intelligent Cyber Threat<br /><em>Detection & Response</em></h2>
+          <h2 id="case-study-title">Intelligent Cyber Threat<br /><em>Detection & Response</em></h2>
           <p>An academic engineering exploration of how machine learning can support network threat classification, event monitoring, and response workflows.</p>
           <div className="tag-row">{projects[0].tags.map((tag) => <span className="tag" key={tag}>{tag}</span>)}</div>
         </div>
@@ -238,8 +271,12 @@ function ProjectDetail({ onClose }: { onClose: () => void }) {
             </div>
           </div>
           <div className="detail-actions">
-            <span>Repository link has not been supplied yet.</span>
-            <button className="button button-disabled" disabled><Icon name="github" /> Repository coming soon</button>
+            <span>Academic project · Computer Science, University of Plymouth</span>
+            {repo ? (
+              <a className="button button-secondary" href={repo} rel="noopener noreferrer" target="_blank"><Icon name="github" /> View repository</a>
+            ) : (
+              <button className="button button-secondary" onClick={onClose} type="button">Back to projects <Icon name="arrow" /></button>
+            )}
           </div>
         </div>
       </div>
@@ -247,38 +284,90 @@ function ProjectDetail({ onClose }: { onClose: () => void }) {
   );
 }
 
+type FormState = "idle" | "invalid" | "sending" | "success" | "mailto" | "error" | "unavailable";
+
+const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
+const WEB3FORMS_KEY = import.meta.env.VITE_WEB3FORMS_KEY?.trim() || "";
+
 export default function App() {
   const [menuOpen, setMenuOpen] = useState(false);
   const [detailOpen, setDetailOpen] = useState(false);
-  const [formState, setFormState] = useState<"idle" | "error" | "success" | "sending">("idle");
+  const [formState, setFormState] = useState<FormState>("idle");
+  const [invalidFields, setInvalidFields] = useState<string[]>([]);
+
+  const closeDetail = useCallback(() => setDetailOpen(false), []);
+
+  // Close the mobile menu on Escape or when resizing to desktop
+  useEffect(() => {
+    if (!menuOpen) return;
+    const onKey = (event: KeyboardEvent) => event.key === "Escape" && setMenuOpen(false);
+    const onResize = () => window.innerWidth > 1000 && setMenuOpen(false);
+    document.addEventListener("keydown", onKey);
+    window.addEventListener("resize", onResize);
+    return () => {
+      document.removeEventListener("keydown", onKey);
+      window.removeEventListener("resize", onResize);
+    };
+  }, [menuOpen]);
+
+  const resetFieldState = (field: string) => {
+    if (formState !== "sending") setFormState("idle");
+    if (invalidFields.includes(field)) setInvalidFields(invalidFields.filter((f) => f !== field));
+  };
 
   const handleSubmit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     const form = event.currentTarget;
     const data = new FormData(form);
-    const valid = ["name", "email", "message"].every((field) => String(data.get(field) || "").trim());
-    if (!valid) {
-      setFormState("error");
+
+    // Honeypot: real visitors never tick this hidden box
+    if (data.get("botcheck")) return;
+
+    const name = String(data.get("name") || "").trim();
+    const email = String(data.get("email") || "").trim();
+    const message = String(data.get("message") || "").trim();
+
+    const invalid = [
+      !name && "name",
+      !EMAIL_PATTERN.test(email) && "email",
+      message.length < 10 && "message",
+    ].filter(Boolean) as string[];
+    setInvalidFields(invalid);
+    if (invalid.length) {
+      setFormState("invalid");
       return;
     }
 
-    // Web3Forms integration — replace YOUR_ACCESS_KEY with your real key from https://web3forms.com
-    const accessKey = import.meta.env.VITE_WEB3FORMS_KEY || "";
-    if (!accessKey) {
-      // No key configured yet — show a helpful message instead of failing silently
-      setFormState("success");
+    // No form service configured: fall back to the visitor's email app
+    if (!WEB3FORMS_KEY) {
+      if (site.email) {
+        const subject = encodeURIComponent(`Portfolio enquiry from ${name}`);
+        const body = encodeURIComponent(`${message}\n\n— ${name} (${email})`);
+        window.location.href = `mailto:${site.email}?subject=${subject}&body=${body}`;
+        setFormState("mailto");
+      } else {
+        setFormState("unavailable");
+      }
       return;
     }
 
     setFormState("sending");
     try {
-      data.append("access_key", accessKey);
       const response = await fetch("https://api.web3forms.com/submit", {
         method: "POST",
-        body: data,
+        headers: { "Content-Type": "application/json", Accept: "application/json" },
+        body: JSON.stringify({
+          access_key: WEB3FORMS_KEY,
+          subject: `New portfolio message from ${name}`,
+          from_name: "Portfolio contact form",
+          name,
+          email,
+          replyto: email,
+          message,
+        }),
       });
-      const result = await response.json();
-      if (result.success) {
+      const result = await response.json().catch(() => ({ success: false }));
+      if (response.ok && result.success) {
         setFormState("success");
         form.reset();
       } else {
@@ -289,6 +378,10 @@ export default function App() {
     }
   };
 
+  const github = site.github;
+  const cvHref = site.cvFile ? publicAsset(site.cvFile) : "";
+  const photoSrc = site.photoFile ? publicAsset(site.photoFile) : "";
+
   return (
     <div id="top">
       <header className="site-header">
@@ -298,22 +391,21 @@ export default function App() {
             {navItems.map((item) => <a href={`#${item.toLowerCase()}`} key={item}>{item}</a>)}
           </nav>
           <div className="nav-actions">
-            <button className="cv-button" disabled title="CV file has not been supplied"><Icon name="download" size={15} /> Download CV</button>
-            <button aria-expanded={menuOpen} aria-label="Toggle navigation" className="menu-button" onClick={() => setMenuOpen(!menuOpen)}><Icon name={menuOpen ? "close" : "menu"} /></button>
+            {cvHref && <a className="cv-button" download href={cvHref}><Icon name="download" size={15} /> Download CV</a>}
+            <button aria-controls="mobile-nav" aria-expanded={menuOpen} aria-label={menuOpen ? "Close navigation" : "Open navigation"} className="menu-button" onClick={() => setMenuOpen(!menuOpen)} type="button"><Icon name={menuOpen ? "close" : "menu"} /></button>
           </div>
         </div>
-        {menuOpen && <nav aria-label="Mobile navigation" className="mobile-nav">{navItems.map((item) => <a href={`#${item.toLowerCase()}`} key={item} onClick={() => setMenuOpen(false)}>{item}<Icon name="arrow" /></a>)}</nav>}
+        {menuOpen && <nav aria-label="Mobile navigation" className="mobile-nav" id="mobile-nav">{navItems.map((item) => <a href={`#${item.toLowerCase()}`} key={item} onClick={() => setMenuOpen(false)}>{item}<Icon name="arrow" /></a>)}</nav>}
       </header>
 
-      <main>
+      <main id="main" tabIndex={-1}>
         <section className="hero">
           <div className="ambient-grid" />
           <div className="container hero-grid">
             <div className="hero-copy">
               <div className="hero-identity">
-                <div aria-label="Profile photo placeholder" className="profile-photo">
-                  <span>HK</span>
-                  <small>PROFILE PHOTO</small>
+                <div className={`profile-photo ${photoSrc ? "has-photo" : ""}`}>
+                  {photoSrc ? <img alt={site.name} decoding="async" height={84} src={photoSrc} width={72} /> : <span aria-hidden="true">HK</span>}
                 </div>
                 <div>
                   <div className="eyebrow"><span />COMPUTER SCIENCE · SOFTWARE ENGINEERING · CLOUD & DEVOPS</div>
@@ -329,12 +421,12 @@ export default function App() {
               <div className="hero-meta">
                 <div className="availability"><i /><span>Open to Graduate & Internship Opportunities</span></div>
                 <div className="socials">
-                  <button aria-label="GitHub profile link not yet supplied" className="social-link placeholder-link" title="GitHub profile not yet supplied"><Icon name="github" /></button>
-                  <a aria-label="LinkedIn profile" className="social-link" href="https://www.linkedin.com/in/harsha-kalinga/" rel="noreferrer" target="_blank"><Icon name="linkedin" /></a>
+                  {github && <a aria-label="GitHub profile" className="social-link" href={github} rel="noopener noreferrer" target="_blank"><Icon name="github" /></a>}
+                  <a aria-label="LinkedIn profile" className="social-link" href={site.linkedin} rel="noopener noreferrer" target="_blank"><Icon name="linkedin" /></a>
                 </div>
               </div>
             </div>
-            <div className="system-visual">
+            <div aria-hidden="true" className="system-visual">
               <div className="terminal">
                 <div className="terminal-bar"><div className="window-dots"><i /><i /><i /></div><span>infra.deploy.yml</span><b>● connected</b></div>
                 <div className="terminal-body">
@@ -397,8 +489,11 @@ export default function App() {
                     <div className="tag-row">{project.tags.map((tag) => <span className="tag" key={tag}>{tag}</span>)}</div>
                     <ul className="project-highlights">{project.highlights.map((item) => <li key={item}>{item}</li>)}</ul>
                     <div className="project-links">
-                      <button className="text-link" onClick={() => project.id === "threat" && setDetailOpen(true)}>{project.id === "threat" ? "View case study" : "Project details coming soon"} <Icon name="arrow" /></button>
-                      <button aria-label="Repository link not supplied" className="social-link placeholder-link" title="Repository link not supplied"><Icon name="github" /></button>
+                      {project.id === "threat" && <button className="text-link" onClick={() => setDetailOpen(true)} type="button">View case study <Icon name="arrow" /></button>}
+                      {projectLinks[project.id]?.demo && <a className="text-link" href={projectLinks[project.id]?.demo} rel="noopener noreferrer" target="_blank">Live demo <Icon name="external" size={14} /></a>}
+                      {projectLinks[project.id]?.repo
+                        ? <a aria-label={`${project.title} source code on GitHub`} className="social-link" href={projectLinks[project.id]?.repo} rel="noopener noreferrer" target="_blank"><Icon name="github" /></a>
+                        : project.id !== "threat" && <span className="coming-soon">Write-up in progress</span>}
                     </div>
                   </div>
                   <div className="project-preview">
@@ -444,7 +539,7 @@ export default function App() {
           <div className="container">
             <SectionHeading eyebrow="Continued learning" title="IBM technical certifications" description="Structured learning across software development, AI, data, cloud-native technologies, and backend engineering." />
             <div className="cert-list">
-              {certifications.map((cert, index) => <div className="cert-item" key={cert}><span>{String(index + 1).padStart(2, "0")}</span><div className="ibm-mark">IBM</div><p>{cert}</p><em>Credential link not supplied</em></div>)}
+              {certifications.map((cert, index) => <div className="cert-item" key={cert}><span>{String(index + 1).padStart(2, "0")}</span><div className="ibm-mark">IBM</div><p>{cert}</p>{certificationLinks[cert] ? <a className="cert-link" href={certificationLinks[cert]} rel="noopener noreferrer" target="_blank">View credential <Icon name="external" size={12} /></a> : <span />}</div>)}
             </div>
           </div>
         </section>
@@ -470,20 +565,25 @@ export default function App() {
               <h2>Have a project in mind?<br /><em>Let’s connect.</em></h2>
               <p>I’m always interested in meaningful engineering challenges, collaboration, and opportunities to build useful technology.</p>
               <div className="contact-links">
-                <div><Icon name="mail" /><span><small>EMAIL</small>Email address not yet supplied</span></div>
-                <a href="https://www.linkedin.com/in/harsha-kalinga/" rel="noreferrer" target="_blank"><Icon name="linkedin" /><span><small>LINKEDIN</small>/in/harsha-kalinga</span><Icon name="external" size={15} /></a>
-                <div className="muted-link"><Icon name="github" /><span><small>GITHUB</small>Profile link not yet supplied</span></div>
+                {site.email && <a href={`mailto:${site.email}`}><Icon name="mail" /><span><small>EMAIL</small>{site.email}</span><Icon name="arrow" size={15} /></a>}
+                <a href={site.linkedin} rel="noopener noreferrer" target="_blank"><Icon name="linkedin" /><span><small>LINKEDIN</small>{site.linkedin.replace(/^https?:\/\/(www\.)?linkedin\.com/, "").replace(/\/$/, "")}</span><Icon name="external" size={15} /></a>
+                {github && <a href={github} rel="noopener noreferrer" target="_blank"><Icon name="github" /><span><small>GITHUB</small>{github.replace(/^https?:\/\/(www\.)?/, "")}</span><Icon name="external" size={15} /></a>}
               </div>
             </div>
             <form className="contact-form" noValidate onSubmit={handleSubmit}>
               <div className="form-intro"><span>START A CONVERSATION</span><i>All fields required</i></div>
-              <label>Name<input aria-invalid={formState === "error"} name="name" onChange={() => setFormState("idle")} placeholder="Your name" type="text" /></label>
-              <label>Email<input aria-invalid={formState === "error"} name="email" onChange={() => setFormState("idle")} placeholder="you@company.com" type="email" /></label>
-              <label>Message<textarea aria-invalid={formState === "error"} name="message" onChange={() => setFormState("idle")} placeholder="Tell me about the opportunity or project..." rows={5} /></label>
-              {formState === "error" && <p className="form-message error">Please complete all fields before sending.</p>}
-              {formState === "success" && <p className="form-message success">Thank you! Your message has been received. I will get back to you soon.</p>}
-              <button className="button button-primary submit-button" disabled={formState === "sending"} type="submit">{formState === "sending" ? "Sending..." : "Send message"} <Icon name="send" /></button>
-              {!import.meta.env.VITE_WEB3FORMS_KEY && <p className="form-disclaimer">Form service not yet configured. Add your Web3Forms key to enable message delivery.</p>}
+              <label>Name<input aria-invalid={invalidFields.includes("name")} autoComplete="name" maxLength={100} name="name" onChange={() => resetFieldState("name")} placeholder="Your name" required type="text" /></label>
+              <label>Email<input aria-invalid={invalidFields.includes("email")} autoComplete="email" maxLength={150} name="email" onChange={() => resetFieldState("email")} placeholder="you@company.com" required type="email" /></label>
+              <label>Message<textarea aria-invalid={invalidFields.includes("message")} maxLength={5000} name="message" onChange={() => resetFieldState("message")} placeholder="Tell me about the opportunity or project..." required rows={5} /></label>
+              <label aria-hidden="true" className="hp-field">Leave this empty<input autoComplete="off" name="botcheck" tabIndex={-1} type="checkbox" /></label>
+              <div aria-live="polite" role="status">
+                {formState === "invalid" && <p className="form-message error">Please add your name, a valid email address, and a message of at least 10 characters.</p>}
+                {formState === "success" && <p className="form-message success">Thank you — your message has been sent. I’ll get back to you soon.</p>}
+                {formState === "mailto" && <p className="form-message info">Your email app should open with the message ready to send.</p>}
+                {formState === "error" && <p className="form-message error">Something went wrong sending your message. Please try again{site.email ? <> or email <a href={`mailto:${site.email}`}>{site.email}</a></> : <> or message me on LinkedIn</>}.</p>}
+                {formState === "unavailable" && <p className="form-message error">The contact form is temporarily unavailable. Please reach me on <a href={site.linkedin} rel="noopener noreferrer" target="_blank">LinkedIn</a>.</p>}
+              </div>
+              <button className="button button-primary submit-button" disabled={formState === "sending"} type="submit">{formState === "sending" ? "Sending…" : "Send message"} <Icon name="send" /></button>
             </form>
           </div>
         </section>
@@ -493,12 +593,12 @@ export default function App() {
         <div className="container footer-grid">
           <div><a className="wordmark" href="#top">HK<span>.</span></a><p>Engineering useful systems,<br />one layer at a time.</p></div>
           <div className="footer-nav">{navItems.slice(0, 4).map((item) => <a href={`#${item.toLowerCase()}`} key={item}>{item}</a>)}</div>
-          <div className="footer-social"><button className="placeholder-link">GitHub <Icon name="external" size={13} /></button><a href="https://www.linkedin.com/in/harsha-kalinga/" rel="noreferrer" target="_blank">LinkedIn <Icon name="external" size={13} /></a></div>
+          <div className="footer-social">{github && <a href={github} rel="noopener noreferrer" target="_blank">GitHub <Icon name="external" size={13} /></a>}<a href={site.linkedin} rel="noopener noreferrer" target="_blank">LinkedIn <Icon name="external" size={13} /></a>{site.email && <a href={`mailto:${site.email}`}>Email <Icon name="arrow" size={13} /></a>}</div>
           <a aria-label="Back to top" className="back-top" href="#top"><Icon name="chevron" /></a>
         </div>
-        <div className="container footer-bottom"><span>© {new Date().getFullYear()} Harsha Kalinga</span><span>Computer Science · Software Engineering · Cloud & DevOps</span></div>
+        <div className="container footer-bottom"><span>© {new Date().getFullYear()} {site.shortName}</span><span>Computer Science · Software Engineering · Cloud & DevOps</span></div>
       </footer>
-      {detailOpen && <ProjectDetail onClose={() => setDetailOpen(false)} />}
+      {detailOpen && <ProjectDetail onClose={closeDetail} />}
     </div>
   );
 }
