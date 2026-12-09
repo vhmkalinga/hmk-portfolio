@@ -20,6 +20,9 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+        with:
+          # Images, PDFs etc. are stored in Git LFS (see .gitattributes)
+          lfs: true
 
       - uses: pnpm/action-setup@v4
 
