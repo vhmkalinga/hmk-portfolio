@@ -1,5 +1,5 @@
 import { type FormEvent, type ReactNode, useCallback, useEffect, useId, useRef, useState } from "react";
-import { certificationLinks, projectLinks, publicAsset, site } from "./site";
+import { certifications, projectLinks, publicAsset, site } from "./site";
 
 type IconName =
   | "arrow"
@@ -54,53 +54,101 @@ function SectionHeading({
 const navItems = ["About", "Projects", "Skills", "Experience", "Contact"];
 
 const skillGroups = [
-  { index: "01", title: "Programming & development", items: ["Python", "JavaScript", "Node.js", "Flask", "Django", "SQL"] },
-  { index: "02", title: "Cloud & infrastructure", items: ["AWS", "Docker", "Linux", "Containers", "Cloud deployment", "Infrastructure fundamentals"] },
-  { index: "03", title: "AI & data", items: ["Machine Learning fundamentals", "Random Forest", "LSTM", "Data processing", "AI application development"] },
-  { index: "04", title: "Tools & engineering", items: ["Git", "GitHub", "REST APIs", "SQL Server", "CI/CD fundamentals"] },
+  { index: "01", title: "Languages & front end", items: ["Go", "TypeScript", "JavaScript", "Python", "Java", "C++", "SQL", "React", "React Native"] },
+  { index: "02", title: "Backend & data", items: ["Node.js / Express", "FastAPI", "Hono", "REST APIs", "WebSockets", "PostgreSQL", "MongoDB", "MySQL", "SQLite", "Redis"] },
+  { index: "03", title: "Cloud & DevOps", items: ["Docker", "Kubernetes", "Terraform", "GitHub Actions", "ArgoCD", "Linux", "Prometheus", "Caddy"] },
+  { index: "04", title: "Security & AI", items: ["JWT auth", "Role-based access control", "Vulnerability scanning", "Image signing", "scikit-learn", "LLM APIs", "AI agents & tool calling"] },
 ];
 
 const projects = [
   {
-    id: "threat",
+    id: "defenxion",
     number: "01",
-    label: "Featured academic project",
-    title: "Intelligent Cyber Threat Detection & Response",
-    category: "AI · Cybersecurity · Machine Learning",
-    description: "An AI-driven cybersecurity system designed to identify suspicious network activity, classify potential threats, and support real-time security monitoring and automated response.",
-    tags: ["Python", "LSTM", "Random Forest", "CICIDS", "UNSW-NB15"],
-    highlights: ["Hybrid model architecture", "Traffic classification", "Event logging & alerting"],
+    label: "Final year project",
+    title: "DefenXion: AI Threat Detection & Automated Response",
+    category: "Machine Learning · Cybersecurity · Full stack",
+    description: "A network intrusion detection system that classifies live traffic with machine learning, blocks malicious IPs automatically, and reports to web and mobile dashboards.",
+    tags: ["Python", "scikit-learn", "FastAPI", "MongoDB", "React", "React Native"],
+    highlights: ["Random Forest, 99.88% accuracy on CICIDS2017", "Automatic IP blocking", "JWT-secured web & mobile apps"],
   },
   {
-    id: "emotion",
+    id: "baton",
     number: "02",
-    label: "AI application",
-    title: "AI-Powered Emotion Detection",
-    category: "Python · AI · Web Applications",
-    description: "A Python application that integrates an emotion detection library to analyze text and return structured emotion-related results.",
-    tags: ["Python", "Flask", "API", "Testing"],
-    highlights: ["Package organization", "Application integration", "Modular code"],
+    label: "Distributed systems",
+    title: "Baton: Job Queue with Exactly-Once Effects",
+    category: "Go · PostgreSQL · Distributed systems",
+    description: "A distributed job queue and scheduler written from scratch, with retries, a dead-letter queue and leader election. A built-in chaos demo kills workers mid-job to prove no job is lost or applied twice.",
+    tags: ["Go", "PostgreSQL", "WebSockets", "Docker", "Prometheus"],
+    highlights: ["Row locking, leases & fencing tokens", "200 transfers, 0 lost, 0 duplicated", "Live dashboard"],
   },
   {
-    id: "restaurant",
+    id: "deploy-pulse",
     number: "03",
-    label: "Full-stack concept",
-    title: "Restaurant & Takeaway Ordering System",
-    category: "Full-Stack Development · Databases",
-    description: "A restaurant ordering application concept focused on organizing menu items, customer orders, and essential ordering workflows.",
-    tags: ["JavaScript", "Node.js", "SQL", "REST API"],
-    highlights: ["Application architecture", "Database design", "Ordering workflow"],
+    label: "DevOps",
+    title: "Deploy Pulse: Deployment Tracking & DORA Metrics",
+    category: "Node.js · Kubernetes · Terraform",
+    description: "A self-hosted service that records deployments from CI pipelines and reports the four DORA metrics, shipped as a hardened container to Kubernetes with infrastructure in Terraform.",
+    tags: ["Node.js", "SQLite", "Docker", "Kubernetes", "Terraform", "GitHub Actions"],
+    highlights: ["90% test coverage in CI", "Vulnerability scans & cluster e2e tests", "Non-root, read-only container"],
   },
 ];
 
-const certifications = [
-  "Generative AI: Elevate Your Software Development Career",
-  "Python for Data Science, AI & Development",
-  "Introduction to Containers with Docker, Kubernetes & OpenShift",
-  "Django Application Development with SQL and Databases",
-  "Application Development Using Microservices and Serverless",
-  "Developing AI Applications with Python and Flask",
-  "Developing Back-End Apps with Node.js and Express",
+const moreProjects = [
+  { id: "nexlayer", title: "Nexlayer", kind: "AI DevOps platform", description: "DevOps dashboard with role-based workspaces, AES-256 encrypted secrets and a Claude-powered assistant with usage caps.", tags: ["React", "TypeScript", "Hono", "PostgreSQL"] },
+  { id: "minipaas", title: "minipaas", kind: "Platform engineering", description: "git push to a live HTTPS URL on one VPS: a Heroku-style PaaS in Go that builds, health-checks and routes containers.", tags: ["Go", "Docker API", "Caddy"] },
+  { id: "provenance-gate", title: "Provenance Gate", kind: "Supply-chain security", description: "A cluster that only admits signed, scanned images with build provenance, and refuses tampered or vulnerable ones.", tags: ["cosign", "Kyverno", "SLSA", "GitHub Actions"] },
+  { id: "preview-envs", title: "Preview environments", kind: "GitOps", description: "Every pull request gets its own seeded copy of the app and URL, torn down on merge with a per-PR cost report.", tags: ["k3s", "ArgoCD", "Helm", "Terraform"] },
+  { id: "flash-sale", title: "Flash sale", kind: "Resilience under load", description: "Seat booking that survives a stampede: waiting room, expiring holds, idempotent payments and load shedding, load-tested with k6.", tags: ["Node.js", "Redis", "PostgreSQL", "Grafana"] },
+  { id: "kade", title: "Kade", kind: "Offline-first", description: "Point of sale for small shops that keeps selling offline and merges devices with a custom CRDT sync engine.", tags: ["React", "IndexedDB", "CRDT", "Node.js"] },
+];
+
+type CodeLine = [text: string, tone?: "ok" | "warn" | "hi" | "dim"][];
+
+function CodeVisual({ file, status, lines }: { file: string; status: string; lines: CodeLine[] }) {
+  return (
+    <div aria-hidden="true" className="code-visual">
+      <div className="terminal-bar"><div className="window-dots"><i /><i /><i /></div><span>{file}</span><b>{status}</b></div>
+      <pre>
+        {lines.map((line, index) => (
+          <div key={index}>{line.length ? line.map(([text, tone], part) => <span className={tone} key={part}>{text}</span>) : " "}</div>
+        ))}
+      </pre>
+    </div>
+  );
+}
+
+// Abridged from a real run of `baton demo` (see the repository README)
+const batonLines: CodeLine[] = [
+  [["$ ", "dim"], ["go run ./cmd/baton demo", "hi"]],
+  [],
+  [["CHAOS ", "warn"], ["SIGSTOP worker-7 for 15s: zombie"]],
+  [["CHAOS ", "warn"], ["SIGKILL worker-6 mid-job"]],
+  [["CHAOS ", "warn"], ["SIGKILL worker-3 mid-job"]],
+  [["      SIGCONT worker-7: stale commit refused", "dim"]],
+  [["──────────────────────────────────", "dim"]],
+  [["transfers enqueued        "], ["200", "hi"]],
+  [["completed                 "], ["200", "hi"]],
+  [["applied twice               "], ["0", "ok"]],
+  [["lost                        "], ["0", "ok"]],
+  [["stale writes refused        "], ["8", "hi"]],
+  [["leader elections            "], ["2", "hi"]],
+  [["──────────────────────────────────", "dim"]],
+  [["PASS ", "ok"], ["every transfer applied exactly once", "hi"]],
+];
+
+const pulseLines: CodeLine[] = [
+  [["on: ", "dim"], ["push", "hi"], [" · .github/workflows/ci.yml", "dim"]],
+  [],
+  [["✓ ", "ok"], ["test       ", "hi"], ["unit · http · process"]],
+  [["             ", "dim"], ["coverage gate ≥ 90%", "ok"]],
+  [["✓ ", "ok"], ["image      ", "hi"], ["distroless · non-root"]],
+  [["✓ ", "ok"], ["scan       ", "hi"], ["container vulnerabilities"]],
+  [["✓ ", "ok"], ["e2e        ", "hi"], ["deploy to temporary cluster"]],
+  [["✓ ", "ok"], ["terraform  ", "hi"], ["ECR + keyless publisher role"]],
+  [],
+  [["$ ", "dim"], ["curl -s :3000/metrics", "hi"]],
+  [["deployment frequency", "ok"], [" · lead time for changes", "dim"]],
+  [["change failure rate", "ok"], [" · time to restore", "dim"]],
 ];
 
 function CyberVisual({ detail = false }: { detail?: boolean }) {
@@ -133,52 +181,10 @@ function CyberVisual({ detail = false }: { detail?: boolean }) {
           ))}
         </div>
         <div className="model-status">
-          <div><span>MODEL</span><b>LSTM + RF</b></div>
+          <div><span>MODEL</span><b>RANDOM FOREST</b></div>
           <div><span>EVENTS</span><b>1,284</b></div>
           <div><span>LATENCY</span><b>monitoring</b></div>
         </div>
-      </div>
-    </div>
-  );
-}
-
-function EmotionVisual() {
-  return (
-    <div aria-hidden="true" className="app-visual emotion-visual">
-      <div className="app-sidebar"><b>ED.</b><i className="active" /><i /><i /><i /></div>
-      <div className="emotion-main">
-        <div className="app-bar"><span>TEXT ANALYSIS</span><div className="user-dot" /></div>
-        <div className="emotion-content">
-          <span className="micro-label">INPUT SAMPLE</span>
-          <div className="text-sample">“I’m excited about the progress we’ve made, but curious about what comes next.”</div>
-          <div className="analyze-button">ANALYZE TEXT <Icon name="arrow" size={13} /></div>
-          <div className="result-row">
-            <div className="emotion-ring"><span>68%</span><small>JOY</small></div>
-            <div className="bar-results">
-              {[["Joy", "68%"], ["Curiosity", "22%"], ["Neutral", "10%"]].map(([name, amount]) => (
-                <div key={name}><span>{name}</span><i><b style={{ width: amount }} /></i><em>{amount}</em></div>
-              ))}
-            </div>
-          </div>
-        </div>
-      </div>
-    </div>
-  );
-}
-
-function RestaurantVisual() {
-  return (
-    <div aria-hidden="true" className="app-visual restaurant-visual">
-      <div className="restaurant-top"><b>EMBER<span>.</span></b><div>MENU &nbsp;&nbsp; ORDERS &nbsp;&nbsp; <i>2</i></div></div>
-      <div className="restaurant-body">
-        <div className="menu-pane">
-          <div className="food-hero"><span>CHEF’S CHOICE</span><b>Charred garden<br />flatbread</b><small>Seasonal greens · fire roasted</small></div>
-          <div className="food-grid">
-            <div><i className="food-one" /><span><b>Forest bowl</b><small>$14.00</small></span></div>
-            <div><i className="food-two" /><span><b>Ember salad</b><small>$12.00</small></span></div>
-          </div>
-        </div>
-        <div className="order-pane"><span>YOUR ORDER</span><div><b>Charred flatbread</b><small>1 × $16.00</small></div><div><b>Ember salad</b><small>1 × $12.00</small></div><hr /><p><span>Total</span><b>$28.00</b></p><button tabIndex={-1} type="button">CHECKOUT</button></div>
       </div>
     </div>
   );
@@ -224,16 +230,16 @@ function ProjectDetail({ onClose }: { onClose: () => void }) {
     };
   }, [onClose]);
 
-  const repo = projectLinks.threat?.repo;
+  const repo = projectLinks.defenxion?.repo;
 
   return (
     <div aria-labelledby="case-study-title" aria-modal="true" className="detail-overlay" ref={dialogRef} role="dialog">
       <div className="detail-page">
         <button aria-label="Close project details" className="icon-button detail-close" onClick={onClose} ref={closeRef} type="button"><Icon name="close" /></button>
         <div className="detail-hero">
-          <div className="eyebrow"><span />PROJECT 01 / CASE STUDY</div>
-          <h2 id="case-study-title">Intelligent Cyber Threat<br /><em>Detection & Response</em></h2>
-          <p>An academic engineering exploration of how machine learning can support network threat classification, event monitoring, and response workflows.</p>
+          <div className="eyebrow"><span />PROJECT 01 / CASE STUDY · DEFENXION</div>
+          <h2 id="case-study-title">AI-powered threat detection<br /><em>and automated response</em></h2>
+          <p>My final year project: a machine learning intrusion detection system that analyses network traffic, blocks malicious sources automatically, and keeps administrators informed on web and mobile.</p>
           <div className="tag-row">{projects[0].tags.map((tag) => <span className="tag" key={tag}>{tag}</span>)}</div>
         </div>
         <CyberVisual detail />
@@ -241,37 +247,37 @@ function ProjectDetail({ onClose }: { onClose: () => void }) {
           <div className="detail-copy">
             <span className="micro-label">01 / THE PROBLEM</span>
             <h3>Making complex network signals easier to interpret.</h3>
-            <p>Security monitoring generates a continuous stream of data. This project explores a structured pipeline for processing network features, classifying suspicious activity, and presenting interpretable events to a monitoring interface.</p>
+            <p>Network monitoring produces far more data than a person can read. DefenXion processes traffic features, classifies suspicious flows with a trained model, and turns the results into alerts and actions an administrator can act on.</p>
           </div>
           <div className="detail-copy">
             <span className="micro-label">02 / OBJECTIVES</span>
             <ul>
-              <li>Explore hybrid LSTM and Random Forest classification</li>
-              <li>Work with CICIDS and UNSW-NB15 security datasets</li>
-              <li>Structure confidence scores and security event logs</li>
-              <li>Conceptualize alerting and automated countermeasures</li>
+              <li>Train and compare classifiers on the CICIDS2017 dataset</li>
+              <li>Capture live traffic and score it through a FastAPI backend</li>
+              <li>Block malicious IPs automatically based on model confidence</li>
+              <li>Give administrators JWT-secured web and mobile dashboards</li>
             </ul>
           </div>
           <div className="architecture">
             <div className="micro-label">03 / SYSTEM ARCHITECTURE</div>
             <div className="architecture-flow">
-              {["Network data", "Feature processing", "AI models", "Threat logging", "Alerting", "Response concept"].map((item, index) => (
+              {["Packet capture", "Feature processing", "ML classifier", "Threat logging", "Alerts & dashboards", "IP blocking"].map((item, index) => (
                 <div className="architecture-step" key={item}><span>0{index + 1}</span><b>{item}</b>{index < 5 && <Icon name="arrow" size={15} />}</div>
               ))}
             </div>
-            <p className="diagram-note">Conceptual architecture for the academic project. No production deployment or performance claim is implied.</p>
+            <p className="diagram-note">FastAPI backend with MongoDB, a React dashboard and a React Native companion app. Accuracy is measured on the CICIDS2017 test split; blocking uses local firewall rules in a lab setting.</p>
           </div>
           <div className="detail-copy wide">
             <span className="micro-label">04 / ENGINEERING FOCUS</span>
-            <h3>Designed as a learning system, documented with honesty.</h3>
+            <h3>From a trained model to a working security tool.</h3>
             <div className="learning-grid">
-              <div><b>Implementation</b><p>Data preparation, model exploration, classification logic, confidence scoring, and interface concepts.</p></div>
-              <div><b>Key challenge</b><p>Connecting model outputs to an interface that supports clear, contextual security decisions.</p></div>
+              <div><b>Implementation</b><p>Random Forest and Gradient Boosting models in scikit-learn; the Random Forest reached 99.88% accuracy. Models can be retrained from the dashboard.</p></div>
+              <div><b>Beyond the model</b><p>Live traffic analysis, automated blocking, geospatial attack views and an LLM security assistant that helps with threat questions and mitigation.</p></div>
               <div><b>Lessons</b><p>Model quality is only one part of a useful system; data flow, explainability, and operator experience matter too.</p></div>
             </div>
           </div>
           <div className="detail-actions">
-            <span>Academic project · Computer Science, University of Plymouth</span>
+            <span>Final year project · BSc (Hons) Computer Science, University of Plymouth</span>
             {repo ? (
               <a className="button button-secondary" href={repo} rel="noopener noreferrer" target="_blank"><Icon name="github" /> View repository</a>
             ) : (
@@ -294,6 +300,7 @@ export default function App() {
   const [detailOpen, setDetailOpen] = useState(false);
   const [formState, setFormState] = useState<FormState>("idle");
   const [invalidFields, setInvalidFields] = useState<string[]>([]);
+  const [showAllCerts, setShowAllCerts] = useState(false);
 
   const closeDetail = useCallback(() => setDetailOpen(false), []);
 
@@ -408,18 +415,18 @@ export default function App() {
                   {photoSrc ? <img alt={site.name} decoding="async" height={84} src={photoSrc} width={72} /> : <span aria-hidden="true">HK</span>}
                 </div>
                 <div>
-                  <div className="eyebrow"><span />COMPUTER SCIENCE · SOFTWARE ENGINEERING · CLOUD & DEVOPS</div>
+                  <div className="eyebrow"><span />SOFTWARE ENGINEERING · DISTRIBUTED SYSTEMS · CLOUD & DEVOPS</div>
                   <p className="identity-name">Harsha Madhushanka Kalinga</p>
                 </div>
               </div>
               <h1>Building intelligent systems.<br />Engineering what <em>comes next.</em></h1>
-              <p>I’m Harsha Kalinga, a Computer Science student and aspiring Software Engineer passionate about cloud infrastructure, DevOps, AI-powered applications, and secure, scalable software systems.</p>
+              <p>I’m Harsha Kalinga, a Computer Science graduate (BSc Hons, 2:1, University of Plymouth) who builds reliable software end to end: backend services, distributed systems, cloud and DevOps tooling, and AI-powered applications.</p>
               <div className="hero-actions">
                 <a className="button button-primary" href="#projects">Explore my work <Icon name="arrow" /></a>
                 <a className="button button-secondary" href="#contact">Get in touch</a>
               </div>
               <div className="hero-meta">
-                <div className="availability"><i /><span>Open to Graduate & Internship Opportunities</span></div>
+                <div className="availability"><i /><span>Open to graduate Software Engineering roles</span></div>
                 <div className="socials">
                   {github && <a aria-label="GitHub profile" className="social-link" href={github} rel="noopener noreferrer" target="_blank"><Icon name="github" /></a>}
                   <a aria-label="LinkedIn profile" className="social-link" href={site.linkedin} rel="noopener noreferrer" target="_blank"><Icon name="linkedin" /></a>
@@ -456,19 +463,19 @@ export default function App() {
             <SectionHeading eyebrow="About" title="Curious by nature. Engineer by mindset." />
             <div className="about-layout">
               <div className="about-copy">
-                <p className="lead">I’m completing a Computer Science degree through NSBM Green University, in partnership with the University of Plymouth.</p>
-                <p>My focus is practical: building useful software, understanding how systems fit together, automating infrastructure, exploring cloud technologies, and developing AI-powered solutions with a strong engineering foundation.</p>
+                <p className="lead">I graduated in Computer Science from the University of Plymouth with a 2:1, studying through NSBM Green University in Sri Lanka.</p>
+                <p>I like building systems that keep working when things go wrong: job queues that survive crashed workers, pipelines that refuse unsigned images, and services that ship as hardened containers with tests, metrics and runbooks. I care about clean code and security, learn quickly, and work well in teams.</p>
               </div>
               <div className="principles">
                 {["Build with purpose.", "Automate intelligently.", "Learn continuously."].map((principle, index) => <div key={principle}><span>0{index + 1}</span><b>{principle}</b></div>)}
               </div>
               <div className="education-card">
-                <div className="card-label"><span>EDUCATION</span><i>2026</i></div>
+                <div className="card-label"><span>EDUCATION</span><i>2023–2026</i></div>
                 <h3>BSc (Hons)<br />Computer Science</h3>
                 <div className="education-meta">
                   <p><span>AWARDING UNIVERSITY</span>University of Plymouth</p>
                   <p><span>STUDIED THROUGH</span>NSBM Green University</p>
-                  <p><span>EXPECTED COMPLETION</span>December 2026</p>
+                  <p><span>FINAL GRADE</span>Second Class Upper (2:1)</p>
                 </div>
               </div>
             </div>
@@ -477,7 +484,7 @@ export default function App() {
 
         <section className="section projects" id="projects">
           <div className="container">
-            <SectionHeading eyebrow="Selected work" title="Projects built to understand the system." description="A focused selection of academic and engineering work—showing not just what was built, but how each problem was approached." />
+            <SectionHeading eyebrow="Selected work" title="Projects built to understand the system." description="Each one is built to prove a specific claim, with the tests, demos and design notes to back it up. All source code is on GitHub." />
             <div className="project-list">
               {projects.map((project, index) => (
                 <article className="project-card" key={project.id}>
@@ -489,26 +496,45 @@ export default function App() {
                     <div className="tag-row">{project.tags.map((tag) => <span className="tag" key={tag}>{tag}</span>)}</div>
                     <ul className="project-highlights">{project.highlights.map((item) => <li key={item}>{item}</li>)}</ul>
                     <div className="project-links">
-                      {project.id === "threat" && <button className="text-link" onClick={() => setDetailOpen(true)} type="button">View case study <Icon name="arrow" /></button>}
+                      {project.id === "defenxion" && <button className="text-link" onClick={() => setDetailOpen(true)} type="button">View case study <Icon name="arrow" /></button>}
                       {projectLinks[project.id]?.demo && <a className="text-link" href={projectLinks[project.id]?.demo} rel="noopener noreferrer" target="_blank">Live demo <Icon name="external" size={14} /></a>}
-                      {projectLinks[project.id]?.repo
+                      {projectLinks[project.id]?.repo && (project.id === "defenxion"
                         ? <a aria-label={`${project.title} source code on GitHub`} className="social-link" href={projectLinks[project.id]?.repo} rel="noopener noreferrer" target="_blank"><Icon name="github" /></a>
-                        : project.id !== "threat" && <span className="coming-soon">Write-up in progress</span>}
+                        : <a className="text-link" href={projectLinks[project.id]?.repo} rel="noopener noreferrer" target="_blank">View on GitHub <Icon name="external" size={14} /></a>)}
                     </div>
                   </div>
                   <div className="project-preview">
-                    {index === 0 ? <CyberVisual /> : index === 1 ? <EmotionVisual /> : <RestaurantVisual />}
-                    <span className="preview-label">0{index + 1} / INTERFACE CONCEPT</span>
+                    {index === 0 ? <CyberVisual /> : index === 1 ? <CodeVisual file="baton demo" lines={batonLines} status="● chaos test" /> : <CodeVisual file="ci.yml" lines={pulseLines} status="● passing" />}
+                    <span className="preview-label">0{index + 1} / {index === 0 ? "DASHBOARD CONCEPT" : index === 1 ? "FROM A REAL DEMO RUN" : "PIPELINE OVERVIEW"}</span>
                   </div>
                 </article>
               ))}
+            </div>
+            <div className="more-projects">
+              <div className="more-heading"><h3>More projects</h3>{github && <a className="text-link" href={`${github}?tab=repositories`} rel="noopener noreferrer" target="_blank">All repositories <Icon name="external" size={14} /></a>}</div>
+              <div className="mini-grid">
+                {moreProjects.map((project) => {
+                  const repo = projectLinks[project.id]?.repo;
+                  const body = (
+                    <>
+                      <span className="mini-kind">{project.kind}</span>
+                      <h4>{project.title}{repo && <Icon name="external" size={14} />}</h4>
+                      <p>{project.description}</p>
+                      <div className="tag-row">{project.tags.map((tag) => <span className="tag" key={tag}>{tag}</span>)}</div>
+                    </>
+                  );
+                  return repo
+                    ? <a aria-label={`${project.title} on GitHub`} className="mini-card" href={repo} key={project.id} rel="noopener noreferrer" target="_blank">{body}</a>
+                    : <div className="mini-card" key={project.id}>{body}</div>;
+                })}
+              </div>
             </div>
           </div>
         </section>
 
         <section className="section skills" id="skills">
           <div className="container">
-            <SectionHeading eyebrow="Technical focus" title="What I work with" description="A growing toolkit grounded in fundamentals—not a claim of mastery, but a clear picture of where I build and learn." />
+            <SectionHeading eyebrow="Technical focus" title="What I work with" description="The tools I have used to build and ship the projects above." />
             <div className="skill-grid">
               {skillGroups.map((group) => <div className="skill-group" key={group.title}><div className="skill-title"><span>{group.index}</span><h3>{group.title}</h3></div><div className="skill-tags">{group.items.map((item) => <span key={item}>{item}</span>)}</div></div>)}
             </div>
@@ -519,8 +545,8 @@ export default function App() {
           <div className="container infrastructure-grid">
             <div>
               <SectionHeading eyebrow="Cloud & DevOps" title="Infrastructure that works. Systems that scale." />
-              <p className="infrastructure-copy">I’m developing my understanding of cloud engineering, containerization, Linux environments, automation, deployment pipelines, and the practices behind reliable software delivery.</p>
-              <p className="interest-note"><span>AREA OF ACTIVE DEVELOPMENT</span>This workflow represents my professional direction and learning focus—not a claim of production experience at every stage.</p>
+              <p className="infrastructure-copy">My projects take code from commit to cluster: CI pipelines with coverage gates and vulnerability scans, signed images with build provenance, Kubernetes deployments with Terraform and GitOps, and Prometheus metrics to watch them run.</p>
+              <p className="interest-note"><span>SEE IT IN THE CODE</span>Deploy Pulse, Provenance Gate and Preview environments each implement this workflow end to end. Their pipelines and policies are in the repositories.</p>
             </div>
             <div className="pipeline-flow">
               {[
@@ -537,10 +563,22 @@ export default function App() {
 
         <section className="section certifications">
           <div className="container">
-            <SectionHeading eyebrow="Continued learning" title="IBM technical certifications" description="Structured learning across software development, AI, data, cloud-native technologies, and backend engineering." />
-            <div className="cert-list">
-              {certifications.map((cert, index) => <div className="cert-item" key={cert}><span>{String(index + 1).padStart(2, "0")}</span><div className="ibm-mark">IBM</div><p>{cert}</p>{certificationLinks[cert] ? <a className="cert-link" href={certificationLinks[cert]} rel="noopener noreferrer" target="_blank">View credential <Icon name="external" size={12} /></a> : <span />}</div>)}
+            <SectionHeading eyebrow="Continued learning" title="Certifications" description={`${certifications.length} certifications from IBM and LinkedIn Learning across cloud, DevOps, backend, AI and front-end development. Each one links to its credential.`} />
+            <div className="cert-list" id="cert-list">
+              {(showAllCerts ? certifications : certifications.filter((cert) => cert.featured)).map((cert, index) => (
+                <div className="cert-item" key={cert.title}>
+                  <span>{String(index + 1).padStart(2, "0")}</span>
+                  <div className="issuer-mark">{cert.issuer === "IBM" ? "IBM" : "in"}</div>
+                  <p>{cert.title}<small>{cert.issuer} · {cert.date}</small></p>
+                  {cert.url ? <a aria-label={`View credential: ${cert.title}`} className="cert-link" href={cert.url} rel="noopener noreferrer" target="_blank">View credential <Icon name="external" size={12} /></a> : <span />}
+                </div>
+              ))}
             </div>
+            {certifications.some((cert) => !cert.featured) && (
+              <button aria-controls="cert-list" aria-expanded={showAllCerts} className="text-link cert-toggle" onClick={() => setShowAllCerts(!showAllCerts)} type="button">
+                {showAllCerts ? "Show fewer" : `Show all ${certifications.length} certifications`} <Icon name={showAllCerts ? "chevron" : "arrow"} size={14} />
+              </button>
+            )}
           </div>
         </section>
 
@@ -549,10 +587,10 @@ export default function App() {
             <SectionHeading eyebrow="Professional journey" title="Learning, building, progressing." />
             <div className="timeline">
               {[
-                ["Education", "Computer Science", "BSc (Hons) through NSBM Green University and the University of Plymouth. Expected completion December 2026."],
-                ["Projects", "Software development & AI", "Building practical academic projects across cybersecurity, intelligent applications, full-stack systems, and databases."],
-                ["Certifications", "Expanding technical range", "Completing structured IBM learning in Python, backend development, AI applications, containers, and cloud-native concepts."],
-                ["Now", "Cloud & DevOps development", "Deepening knowledge of Linux, Docker, AWS, delivery pipelines, and reliable software systems."],
+                ["2023 – 2026 · Education", "BSc (Hons) Computer Science", "University of Plymouth, studied through NSBM Green University. Graduated with Second Class Upper (2:1), 65.5%. Final year project: DefenXion."],
+                ["2025 – now · Projects", "Distributed systems & DevOps", "Building and testing systems end to end: a job queue in Go, a PaaS, supply-chain security, GitOps preview environments and DORA metrics."],
+                ["2026 · Certifications", "IBM & LinkedIn Learning", `${certifications.length} certifications covering containers, microservices, cloud, DevOps, backend development and AI applications.`],
+                ["Sep 2026 – now · Work", "AI Data Annotator / LLM Evaluator", "Innodata Lanka. Evaluating and ranking LLM text and audio responses for accuracy and guideline compliance, producing human-feedback data used to improve AI models."],
               ].map(([label, title, copy], index) => <div className="timeline-item" key={label}><div className="timeline-marker"><span>0{index + 1}</span><i /></div><div><em>{label}</em><h3>{title}</h3><p>{copy}</p></div></div>)}
             </div>
           </div>
