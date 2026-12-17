@@ -301,6 +301,7 @@ export default function App() {
   const [formState, setFormState] = useState<FormState>("idle");
   const [invalidFields, setInvalidFields] = useState<string[]>([]);
   const [showAllCerts, setShowAllCerts] = useState(false);
+  const [activeSection, setActiveSection] = useState("");
 
   const closeDetail = useCallback(() => setDetailOpen(false), []);
 
@@ -316,6 +317,30 @@ export default function App() {
       window.removeEventListener("resize", onResize);
     };
   }, [menuOpen]);
+
+  // Highlight the nav link for the section currently under the header
+  useEffect(() => {
+    const ids = navItems.map((item) => item.toLowerCase());
+    let frame = 0;
+    const update = () => {
+      frame = 0;
+      let current = "";
+      for (const id of ids) {
+        const el = document.getElementById(id);
+        if (el && el.getBoundingClientRect().top <= 140) current = id;
+      }
+      // At the very bottom, the last section wins even if it is short
+      if (window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 4) current = ids[ids.length - 1];
+      setActiveSection(current);
+    };
+    const onScroll = () => { if (!frame) frame = requestAnimationFrame(update); };
+    update();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => {
+      window.removeEventListener("scroll", onScroll);
+      if (frame) cancelAnimationFrame(frame);
+    };
+  }, []);
 
   const resetFieldState = (field: string) => {
     if (formState !== "sending") setFormState("idle");
@@ -395,14 +420,14 @@ export default function App() {
         <div className="nav-shell">
           <a aria-label="Harsha Kalinga home" className="wordmark" href="#top">HK<span>.</span></a>
           <nav aria-label="Primary navigation" className="desktop-nav">
-            {navItems.map((item) => <a href={`#${item.toLowerCase()}`} key={item}>{item}</a>)}
+            {navItems.map((item) => <a aria-current={activeSection === item.toLowerCase() ? "true" : undefined} href={`#${item.toLowerCase()}`} key={item}>{item}</a>)}
           </nav>
           <div className="nav-actions">
             {cvHref && <a className="cv-button" download href={cvHref}><Icon name="download" size={15} /> Download CV</a>}
             <button aria-controls="mobile-nav" aria-expanded={menuOpen} aria-label={menuOpen ? "Close navigation" : "Open navigation"} className="menu-button" onClick={() => setMenuOpen(!menuOpen)} type="button"><Icon name={menuOpen ? "close" : "menu"} /></button>
           </div>
         </div>
-        {menuOpen && <nav aria-label="Mobile navigation" className="mobile-nav" id="mobile-nav">{navItems.map((item) => <a href={`#${item.toLowerCase()}`} key={item} onClick={() => setMenuOpen(false)}>{item}<Icon name="arrow" /></a>)}</nav>}
+        {menuOpen && <nav aria-label="Mobile navigation" className="mobile-nav" id="mobile-nav">{navItems.map((item) => <a href={`#${item.toLowerCase()}`} key={item} onClick={() => setMenuOpen(false)}>{item}<Icon name="arrow" /></a>)}{cvHref && <a className="mobile-cv" download href={cvHref} onClick={() => setMenuOpen(false)}>Download CV<Icon name="download" /></a>}</nav>}
       </header>
 
       <main id="main" tabIndex={-1}>

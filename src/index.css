@@ -253,15 +253,67 @@ footer { padding: 70px 0 30px; border-top: 1px solid var(--border); }
 /* Production polish: readability, a11y, and states for real content  */
 /* ------------------------------------------------------------------ */
 
-/* Minimum readable sizes for real content (mock UI visuals keep their scale) */
-.micro-label, .tag, .preview-label, .card-label, .education-meta span,
+/* Readable type scale for real content (the mock UI visuals keep their own scale).
+   Labels in mono stay small but legible; anything meant to be read is 13px+. */
+.micro-label, .preview-label, .card-label, .education-meta span,
 .principles span, .skill-title span, .pipeline-step > span, .cert-item > span,
-.timeline-marker span, .timeline-item em, .interest-note span, .form-intro,
-.contact-form label, .architecture-step span, .diagram-note { font-size: 10px; }
-.project-index, .project-category, .skill-tags span, .detail-actions > span { font-size: 11px; }
-.contact-links small, .pipeline-step small, .footer-bottom, .form-disclaimer { font-size: 10px; }
-.cert-item em { font-size: 10px; }
-.contact-links > div, .contact-links > a { font-size: 13px; }
+.timeline-marker span, .interest-note span, .form-intro,
+.architecture-step span, .diagram-note, .contact-links small, .footer-bottom, .form-disclaimer { font-size: 11px; }
+.tag, .mini-card .tag { padding: 6px 9px; font-size: 11px; }
+.project-index, .project-category, .detail-actions > span, .timeline-item em, .contact-form label { font-size: 11px; }
+.skill-tags span { padding: 8px 12px; font-size: 12px; }
+.cert-item em { font-size: 11px; }
+
+/* Headings: slightly looser tracking reads calmer at large sizes */
+.hero-copy h1 { letter-spacing: -.045em; line-height: 1.02; }
+.section-heading h2, .contact-copy h2, .detail-hero h2 { letter-spacing: -.035em; }
+.project-info h3, .education-card h3 { letter-spacing: -.025em; }
+
+/* Body copy */
+.section-heading p { font-size: 17px; }
+.hero-copy > p { font-size: 17px; }
+.availability { font-size: 13px; }
+.desktop-nav a { font-size: 14px; }
+.button { font-size: 13px; }
+.text-link { font-size: 12px; }
+.project-description { font-size: 15px; line-height: 1.7; }
+.project-highlights { display: grid; gap: 8px; font-size: 13px; }
+.education-meta p { font-size: 14px; }
+.principles b { font-size: 16px; }
+.infrastructure-copy { font-size: 16px; }
+.interest-note { font-size: 14px; line-height: 1.65; }
+.pipeline-step b { font-size: 14px; }
+.pipeline-step small { font-size: 11px; }
+.cert-item p { font-size: 15px; }
+.timeline-item h3 { font-size: 21px; }
+.timeline-item p { font-size: 14px; line-height: 1.7; }
+.contact-links > div, .contact-links > a { font-size: 14px; }
+.contact-form input, .contact-form textarea { font-size: 15px; }
+.form-message { font-size: 13px; }
+.footer-grid > div:first-child p, .footer-nav, .footer-social { font-size: 13px; }
+.detail-copy p, .detail-copy li { font-size: 15px; }
+.learning-grid b { font-size: 15px; }
+
+/* Project cards: keep the index and category apart now the body text is larger */
+.project-index { margin-bottom: 48px; }
+.project-category { margin-top: auto; line-height: 1.6; }
+
+/* Hero photo: now a real photo, so give it a little more room */
+.profile-photo.has-photo { width: 88px; height: 103px; }
+
+/* Active section in the header nav */
+.desktop-nav a[aria-current="true"] { color: var(--text); }
+.desktop-nav a[aria-current="true"]::after { right: 0; }
+
+/* CV link inside the mobile menu */
+.mobile-nav a.mobile-cv { color: var(--accent); border-bottom: 0; }
+
+@media (max-width: 700px) {
+  .contact-form input, .contact-form textarea { font-size: 16px; }
+  .profile-photo.has-photo { width: 72px; height: 84px; }
+  .hero-copy > p, .section-heading p { font-size: 16px; }
+  .project-description { font-size: 14px; }
+}
 
 /* Skip link */
 .skip-link { position: fixed; top: 8px; left: 8px; z-index: 100; padding: 10px 14px; background: var(--accent); color: #07110e; font: 600 13px var(--body); transform: translateY(-160%); opacity: 0; pointer-events: none; transition: transform .15s; }
